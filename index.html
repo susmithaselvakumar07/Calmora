@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CALMORA - Mental Wellness Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGO AT THE TOP -->
+<div class="logo-container">
+    <img src="Image.png" alt="CALMORA Logo">
+</div>
+
+<!-- LANGUAGE SELECTOR -->
+<div class="language-selector">
+    <label for="language">Choose Language:</label>
+    <select id="language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+    </select>
+</div>
+
+<div class="container">
+
+    <h1>CALMORA</h1>
+
+    <h2>About</h2>
+    <p>
+        Calmora is a digital mental wellness platform designed to support emotional well-being.
+        It helps users manage stress, track feelings, and receive supportive guidance.
+    </p>
+
+    <h2>Supports UN SDG 3</h2>
+    <p>
+        Calmora promotes Good Health and Well-being through emotional awareness and digital support.
+    </p>
+
+    <!-- LOGIN BUTTON -->
+    <div class="button-center">
+        <a href="login.html" class="login-btn">Login</a>
+    </div>
+
+    <!-- CHATBOT -->
+    <div class="chat-container">
+        <h2>Calmora Assistant</h2>
+
+        <div id="chatbox" class="chatbox"></div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+            <button id="micButton">🎤</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ================= LANGUAGE SELECTOR ================= */
+let currentLanguage = "en"; // default English
+
+document.getElementById("language").addEventListener("change", function() {
+    currentLanguage = this.value;
+    alert("Language changed to " + (currentLanguage === "en" ? "English" : "Tamil"));
+});
+
+/* ================= CHATBOT LOGIC ================= */
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+    let chatbox = document.getElementById("chatbox");
+
+    if (message === "") return;
+
+    chatbox.innerHTML += "<p><b>You:</b> " + message + "</p>";
+
+    let reply = getBotReply(message);
+
+    setTimeout(() => {
+        chatbox.innerHTML += "<p><b>Calmora:</b> " + reply + "</p>";
+        speak(reply);
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }, 500);
+
+    input.value = "";
+}
+
+function getBotReply(message) {
+    message = message.toLowerCase();
+
+    if (currentLanguage === "en") {
+        if (message.includes("hi") || message.includes("hello"))
+            return "Hello! How are you feeling today?";
+        if (message.includes("sad"))
+            return "I am here for you. Take a deep breath and relax.";
+        if (message.includes("happy"))
+            return "That is wonderful to hear! Keep smiling.";
+        if (message.includes("stress"))
+            return "Try taking a short break and drink some water.";
+        if (message.includes("anxious"))
+            return "It's okay to feel anxious. Slow breathing can help you.";
+        return "I am here to support your mental wellness.";
+    } else if (currentLanguage === "ta") {
+        if (message.includes("hi") || message.includes("hello"))
+            return "வணக்கம்! இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?";
+        if (message.includes("sad"))
+            return "நான் உங்கள் பக்கத்தில் இருக்கிறேன். ஆழமாக சுவாசியுங்கள் மற்றும் அமைதியடையுங்கள்.";
+        if (message.includes("happy"))
+            return "அது அருமை! சிரிப்பை தொடருங்கள்.";
+        if (message.includes("stress"))
+            return "சில நிமிடங்கள் ஓய்வு எடுத்து, தண்ணீர் குடிக்கவும்.";
+        if (message.includes("anxious"))
+            return "பிரச்சனை இல்லை. மெதுவாக சுவாசிக்கவும்.";
+        return "நான் உங்கள் மனநலத்திற்காக உதவ இங்கே இருக்கிறேன்.";
+    }
+}
+
+/* ================= TEXT TO SPEECH ================= */
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = currentLanguage === "en" ? "en-US" : "ta-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+    window.speechSynthesis.speak(speech);
+}
+
+/* ================= CONTINUOUS VOICE INPUT ================= */
+let recognition;
+let listening = false;
+
+function startListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice recognition not supported. Use Google Chrome.");
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = currentLanguage === "en" ? "en-US" : "ta-IN";
+    recognition.interimResults = false;
+    recognition.continuous = true; 
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+    listening = true;
+    console.log("Listening...");
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[event.results.length - 1][0].transcript;
+        console.log("You said:", transcript);
+        document.getElementById("userInput").value = transcript;
+        sendMessage();
+    };
+
+    recognition.onerror = function(event) {
+        console.error("Error:", event.error);
+        alert("Error in recognition: " + event.error);
+    };
+
+    recognition.onend = function() {
+        if (listening) {
+            recognition.start();
+        }
+    };
+}
+
+// Mic button click
+document.getElementById("micButton").addEventListener("click", function() {
+    if (!listening) {
+        startListening();
+        this.innerText = "🛑";
+    } else {
+        recognition.stop();
+        listening = false;
+        this.innerText = "🎤";
+        console.log("Stopped listening.");
+    }
+});
+</script>
+
+</body>
+</html>

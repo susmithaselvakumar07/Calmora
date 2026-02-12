@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Your Mood</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Select Your Mood</h2>
+    <p>How are you feeling today?</p>
+
+    <div class="mood-buttons">
+        <button onclick="saveMood('Happy 😊')">Happy 😊</button>
+        <button onclick="saveMood('Sad 😔')">Sad 😔</button>
+        <button onclick="saveMood('Stressed 😣')">Stressed 😣</button>
+        <button onclick="saveMood('Excited 😄')">Excited 😄</button>
+    </div>
+
+    <p id="result"></p>
+
+    <button onclick="goHome()">Back to Home</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
